@@ -3,6 +3,14 @@ export interface UpdateOrderRequest {
 
     customerName: string;
 
+    customerRut?: string | null;
+
+    customerBusinessName?: string | null;
+
+    customerGiro?: string | null;
+
+    customerEmail?: string | null;
+
     phone: string;
 
     address: string;

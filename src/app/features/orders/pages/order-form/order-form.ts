@@ -218,6 +218,10 @@ export class OrderForm implements OnInit , OnDestroy {
     this.form = this.fb.group({
 
       customerName: ['',Validators.required],
+      customerRut: [''],
+      customerBusinessName: [''],
+      customerGiro: [''],
+      customerEmail: [''],
       phone: [''],
       address: [''],
       city: [''],
@@ -338,6 +342,10 @@ private loadProducts(): void {
           this.form.patchValue({
 
             customerName: order.customerName,
+            customerRut: order.customerRut ?? '',
+            customerBusinessName: order.customerBusinessName ?? '',
+            customerGiro: order.customerGiro ?? '',
+            customerEmail: order.customerEmail ?? '',
             phone: order.phone,
             address: order.address,
             city: order.city ?? '',
@@ -425,6 +433,10 @@ private loadProducts(): void {
   const data = {
 
     customerName: formValue.customerName,
+    customerRut: formValue.customerRut || null,
+    customerBusinessName: formValue.customerBusinessName || null,
+    customerGiro: formValue.customerGiro || null,
+    customerEmail: formValue.customerEmail || null,
     phone: formValue.phone,
     address: formValue.address,
     city: formValue.city,
@@ -562,6 +574,10 @@ private loadProducts(): void {
     const value = this.form.getRawValue();
     return JSON.stringify({
       customerName: value.customerName,
+      customerRut: value.customerRut,
+      customerBusinessName: value.customerBusinessName,
+      customerGiro: value.customerGiro,
+      customerEmail: value.customerEmail,
       phone: value.phone,
       address: value.address,
       city: value.city,
@@ -572,8 +588,7 @@ private loadProducts(): void {
       paymentMethod: value.paymentMethod,
       notes: value.notes,
       status: value.status,
-      customerId: this.selectedCustomerOption?.id ?? null,
-      customerRut: this.selectedCustomerOption?.rut ?? ''
+      customerId: this.selectedCustomerOption?.id ?? null
     });
   }
 
@@ -1021,6 +1036,10 @@ saveOrder(exitAfterSave = false): void {
 
     storeId: selectedStoreId!,
     customerName: formValue.customerName,
+    customerRut: formValue.customerRut || null,
+    customerBusinessName: formValue.customerBusinessName || null,
+    customerGiro: formValue.customerGiro || null,
+    customerEmail: formValue.customerEmail || null,
     phone: formValue.phone || '',
     address: formValue.address,
     city: formValue.city,
@@ -1214,6 +1233,10 @@ onCustomerSelected(option: CustomerOption | null): void {
   if (!option) {
     this.form.patchValue({
       customerName: '',
+      customerRut: '',
+      customerBusinessName: '',
+      customerGiro: '',
+      customerEmail: '',
       phone: '',
       address: '',
       city: '',
@@ -1226,6 +1249,10 @@ onCustomerSelected(option: CustomerOption | null): void {
 
     this.form.patchValue({
       customerName: 'Cliente desconocido',
+      customerRut: '',
+      customerBusinessName: '',
+      customerGiro: '',
+      customerEmail: '',
       phone: '',
       address: '',
       city: '',
@@ -1238,6 +1265,10 @@ onCustomerSelected(option: CustomerOption | null): void {
   // Cliente existente: datos obtenidos desde la BD.
   this.form.patchValue({
     customerName: option.nombre,
+    customerRut: option.rut ?? '',
+    customerBusinessName: option.razonSocial ?? '',
+    customerGiro: option.giro ?? '',
+    customerEmail: option.email ?? '',
     phone: option.telefono ?? '',
     address: option.direccion ?? '',
     city: option.ciudad?.nombre ?? '',
@@ -1288,6 +1319,10 @@ private syncSelectedCustomer(): void {
     const currentCity = String(this.form.get('city')?.value ?? '').trim();
     const currentCommune = String(this.form.get('commune')?.value ?? '').trim();
     this.form.patchValue({
+      customerRut: String(this.form.get('customerRut')?.value ?? '').trim() || customer.rut || '',
+      customerBusinessName: String(this.form.get('customerBusinessName')?.value ?? '').trim() || customer.razonSocial || '',
+      customerGiro: String(this.form.get('customerGiro')?.value ?? '').trim() || customer.giro || '',
+      customerEmail: String(this.form.get('customerEmail')?.value ?? '').trim() || customer.email || '',
       phone: currentPhone || customer.telefono || '',
       address: currentAddress || customer.direccion || '',
       city: currentCity || customer.ciudad?.nombre || '',

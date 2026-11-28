@@ -5,6 +5,10 @@ export interface CreateOrderRequest {
     storeId: number;
 
     customerName: string;
+    customerRut?: string | null;
+    customerBusinessName?: string | null;
+    customerGiro?: string | null;
+    customerEmail?: string | null;
     phone: string;
     address: string;
     city: string;
