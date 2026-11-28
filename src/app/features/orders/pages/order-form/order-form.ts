@@ -1283,9 +1283,15 @@ private syncSelectedCustomer(): void {
 
     this.selectedCustomerOption = customer;
     this.updateCustomerContactValidators(customer);
+    const currentPhone = String(this.form.get('phone')?.value ?? '').trim();
+    const currentAddress = String(this.form.get('address')?.value ?? '').trim();
+    const currentCity = String(this.form.get('city')?.value ?? '').trim();
+    const currentCommune = String(this.form.get('commune')?.value ?? '').trim();
     this.form.patchValue({
-      city: customer.ciudad?.nombre ?? '',
-      commune: customer.comuna?.nombre ?? ''
+      phone: currentPhone || customer.telefono || '',
+      address: currentAddress || customer.direccion || '',
+      city: currentCity || customer.ciudad?.nombre || '',
+      commune: currentCommune || customer.comuna?.nombre || ''
     });
     return;
   }
