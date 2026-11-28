@@ -11,6 +11,8 @@ export interface UpdateOrderRequest {
 
     commune: string;
 
+    unknownCustomer: boolean;
+
     deliveryDate: string;
 
     paymentMethod: string;

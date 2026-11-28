@@ -429,6 +429,7 @@ private loadProducts(): void {
     address: formValue.address,
     city: formValue.city,
     commune: formValue.commune,
+    unknownCustomer: this.isUnknownCustomerSelected,
     latitude: formValue.latitude,
     longitude: formValue.longitude,
     deliveryDate: formValue.deliveryDate,
@@ -1339,7 +1340,6 @@ get requiresCustomerContact(): boolean {
 
 get isUnknownCustomerSelected(): boolean {
   return (
-    !this.id &&
     this.selectedCustomerOption !== null &&
     'desconocido' in this.selectedCustomerOption
   );
