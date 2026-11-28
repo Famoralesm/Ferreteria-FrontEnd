@@ -7,6 +7,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
+import { DialogModule } from 'primeng/dialog';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { OrderService } from '../../../core/services/order.service';
 import { StoreService } from '../../../core/services/store.service';
@@ -19,7 +20,7 @@ type InvoiceLineDraft = { productName: string; quantity: number; unitName: strin
 @Component({
   selector: 'app-invoice-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ButtonModule, InputTextModule, InputNumberModule, SelectModule, TableModule, TagModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ButtonModule, InputTextModule, InputNumberModule, SelectModule, TableModule, TagModule, DialogModule],
   templateUrl: './invoice-list.html',
   styleUrl: './invoice-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -39,6 +40,8 @@ export class InvoiceList implements OnInit {
   saving = false;
   loadingOrders = false;
   selectedOrderId: number | null = null;
+  selectedInvoice: CommercialInvoice | null = null;
+  detailVisible = false;
   showManualForm = false;
   readonly form = this.fb.group({
     customerName: ['', [Validators.required, Validators.maxLength(200)]],
@@ -129,13 +132,14 @@ export class InvoiceList implements OnInit {
       if (this.lines.length === 0) this.notifications.warning('Agrega al menos un detalle a la factura.');
       return;
     }
-    if (this.storeId === null) {
+    const storeId = this.storeId;
+    if (storeId === null) {
       this.notifications.warning('Selecciona una sucursal antes de registrar la factura.');
       return;
     }
     const value = this.form.getRawValue();
     const request: CreateCommercialInvoiceRequest = {
-      storeId: this.storeId,
+      storeId,
       customerName: String(value.customerName ?? '').trim(),
       customerRut: value.customerRut?.trim() || null,
       customerBusinessName: value.customerBusinessName?.trim() || null,
@@ -169,9 +173,10 @@ export class InvoiceList implements OnInit {
   }
 
   createFromOrder(): void {
-    if (!this.selectedOrderId || this.saving) return;
+    const orderId = this.selectedOrderId;
+    if (orderId === null || this.saving) return;
     this.saving = true;
-    this.invoiceService.createFromOrder(this.selectedOrderId).subscribe({
+    this.invoiceService.createFromOrder(orderId).subscribe({
       next: invoice => {
         this.saving = false;
         this.selectedOrderId = null;
@@ -186,6 +191,11 @@ export class InvoiceList implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  viewInvoice(invoice: CommercialInvoice): void {
+    this.selectedInvoice = invoice;
+    this.detailVisible = true;
   }
 
   cancelInvoice(invoice: CommercialInvoice): void {

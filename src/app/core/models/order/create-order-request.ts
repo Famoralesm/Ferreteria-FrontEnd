@@ -7,6 +7,9 @@ export interface CreateOrderRequest {
     customerName: string;
     phone: string;
     address: string;
+    city: string;
+    commune: string;
+    unknownCustomer: boolean;
     deliveryDate: string;
     paymentMethod: string;
     notes: string;

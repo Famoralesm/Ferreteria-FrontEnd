@@ -13,6 +13,10 @@ export interface Order {
 
   address: string;
 
+  city?: string | null;
+
+  commune?: string | null;
+
   deliveryDate: string;
 
   paymentMethod: string;

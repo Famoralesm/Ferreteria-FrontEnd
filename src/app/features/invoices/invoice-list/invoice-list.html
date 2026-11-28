@@ -80,9 +80,32 @@
   <section class="page-card invoice-history-card">
     <div class="section-heading"><div><h2>Historial de facturas</h2><p>{{invoices.length}} registros comerciales</p></div><button pButton type="button" label="Actualizar" icon="pi pi-refresh" severity="secondary" [outlined]="true" (click)="loadInvoices()"></button></div>
     <p-table [value]="invoices" [loading]="loading" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10,20,50]" dataKey="id" responsiveLayout="scroll">
-      <ng-template #header><tr><th>Número interno</th><th>Fecha</th><th>Cliente</th><th>Pedido origen</th><th>Sucursal</th><th>Total</th><th>Estado comercial</th><th>Estado tributario</th><th>Acciones</th></tr></ng-template>
-      <ng-template #body let-invoice><tr><td><strong>{{invoice.internalNumber}}</strong></td><td>{{invoice.createdAt | date:'dd/MM/yyyy HH:mm'}}</td><td>{{invoice.customerName}}</td><td>{{invoice.sourceOrderNumber || 'Independiente'}}</td><td>{{invoice.storeName}}</td><td>{{invoice.totalAmount | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</td><td><p-tag [value]="statusLabel(invoice.status)" [severity]="invoice.status === 'REGISTERED' ? 'success' : 'secondary'"></p-tag></td><td><p-tag [value]="taxStatusLabel(invoice.taxStatus)" severity="info"></p-tag></td><td><button pButton type="button" icon="pi pi-ban" severity="danger" [text]="true" [rounded]="true" [disabled]="invoice.status === 'CANCELED' || invoice.taxStatus !== 'NOT_SENT'" aria-label="Anular registro comercial" (click)="cancelInvoice(invoice)"></button></td></tr></ng-template>
-      <ng-template #emptymessage><tr><td colspan="9" class="empty-message">No hay facturas registradas para esta sucursal.</td></tr></ng-template>
+      <ng-template #header><tr><th>Número interno</th><th>Fecha</th><th>Cliente</th><th>Pedido origen</th><th>Sucursal</th><th>Total</th><th>Estado comercial</th><th>Estado tributario</th><th>Registrada por</th><th>Detalle</th><th>Acciones</th></tr></ng-template>
+      <ng-template #body let-invoice><tr><td><strong>{{invoice.internalNumber}}</strong></td><td>{{invoice.createdAt | date:'dd/MM/yyyy HH:mm'}}</td><td>{{invoice.customerName}}</td><td>{{invoice.sourceOrderNumber || 'Independiente'}}</td><td>{{invoice.storeName}}</td><td>{{invoice.totalAmount | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</td><td><p-tag [value]="statusLabel(invoice.status)" [severity]="invoice.status === 'REGISTERED' ? 'success' : 'secondary'"></p-tag></td><td><p-tag [value]="taxStatusLabel(invoice.taxStatus)" severity="info"></p-tag></td><td>{{invoice.createdByName || '—'}}</td><td><button pButton type="button" icon="pi pi-eye" severity="secondary" [text]="true" [rounded]="true" aria-label="Ver detalle de factura" (click)="viewInvoice(invoice)"></button></td><td><button pButton type="button" icon="pi pi-ban" severity="danger" [text]="true" [rounded]="true" [disabled]="invoice.status === 'CANCELED' || invoice.taxStatus !== 'NOT_SENT'" aria-label="Anular registro comercial" (click)="cancelInvoice(invoice)"></button></td></tr></ng-template>
+      <ng-template #emptymessage><tr><td colspan="11" class="empty-message">No hay facturas registradas para esta sucursal.</td></tr></ng-template>
     </p-table>
   </section>
+
+<p-dialog header="Detalle del registro comercial" [(visible)]="detailVisible" [modal]="true" [style]="{width:'min(900px, 95vw)'}" [breakpoints]="{'700px':'95vw'}">
+  @if (selectedInvoice; as detail) {
+    <div class="invoice-detail-grid">
+      <div><span>Número interno</span><strong>{{detail.internalNumber}}</strong></div>
+      <div><span>Fecha</span><strong>{{detail.createdAt | date:'dd/MM/yyyy HH:mm'}}</strong></div>
+      <div><span>Cliente</span><strong>{{detail.customerName}}</strong></div>
+      <div><span>RUT</span><strong>{{detail.customerRut || '—'}}</strong></div>
+      <div><span>Pedido origen</span><strong>{{detail.sourceOrderNumber || 'Independiente'}}</strong></div>
+      <div><span>Registrada por</span><strong>{{detail.createdByName || '—'}}</strong></div>
+      <div><span>Estado comercial</span><strong>{{statusLabel(detail.status)}}</strong></div>
+      <div><span>Estado tributario</span><strong>{{taxStatusLabel(detail.taxStatus)}}</strong></div>
+      <div><span>Dirección</span><strong>{{detail.customerAddress || '—'}}</strong></div>
+      <div><span>Ciudad / Comuna</span><strong>{{detail.customerCity || '—'}} / {{detail.customerCommune || '—'}}</strong></div>
+    </div>
+    <p-table [value]="detail.items" [tableStyle]="{'min-width':'34rem'}">
+      <ng-template #header><tr><th>Descripción</th><th>Cantidad</th><th>Unidad</th><th>Precio unitario</th><th>Total</th></tr></ng-template>
+      <ng-template #body let-line><tr><td>{{line.productName}}</td><td>{{line.quantity}}</td><td>{{line.unitName || '—'}}</td><td>{{line.unitPrice | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</td><td>{{line.lineTotal | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</td></tr></ng-template>
+    </p-table>
+    <div class="invoice-total"><span>Total comercial</span><strong>{{detail.totalAmount | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</strong></div>
+    @if (detail.notes) { <p class="helper-text">{{detail.notes}}</p> }
+  }
+</p-dialog>
 </div>

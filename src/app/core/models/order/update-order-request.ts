@@ -7,6 +7,10 @@ export interface UpdateOrderRequest {
 
     address: string;
 
+    city: string;
+
+    commune: string;
+
     deliveryDate: string;
 
     paymentMethod: string;
