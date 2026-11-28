@@ -24,6 +24,7 @@ import { PurchaseList } from './features/purchases/pages/purchase-list/purchase-
 import { PurchaseDetail } from './features/purchases/pages/purchase-detail/purchase-detail';
 import { PurchaseForm } from './features/purchases/pages/purchase-form/purchase-form';
 import { History } from './features/history/page/history';
+import { InvoiceList } from './features/invoices/invoice-list/invoice-list';
 
 export const routes: Routes = [
   {
@@ -65,6 +66,11 @@ export const routes: Routes = [
       {
         path: 'orders/edit/:id',
         component: OrderForm
+      },
+      {
+        path: 'invoices',
+        component: InvoiceList,
+        canActivate: [roleGuard([Role.ADMIN, Role.SELLER])]
       },
       // Compras
       {

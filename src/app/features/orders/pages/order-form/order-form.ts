@@ -219,9 +219,9 @@ export class OrderForm implements OnInit , OnDestroy {
 
       customerName: ['',Validators.required],
       phone: [''],
-      address: ['',Validators.required],
-      city: ['', Validators.required],
-      commune: ['', Validators.required],
+      address: [''],
+      city: [''],
+      commune: [''],
       latitude: [null],
       longitude: [null],
       deliveryDate: ['',Validators.required],
@@ -1201,6 +1201,7 @@ saveOrder(exitAfterSave = false): void {
 onCustomerSelected(option: CustomerOption | null): void {
 
   this.selectedCustomerOption = option;
+  this.updateCustomerContactValidators(option);
 
   if (!option) {
     this.form.patchValue({
@@ -1249,6 +1250,7 @@ private syncSelectedCustomer(): void {
 
   if (!customerName) {
     this.selectedCustomerOption = null;
+    this.updateCustomerContactValidators(null);
     return;
   }
 
@@ -1272,6 +1274,7 @@ private syncSelectedCustomer(): void {
     ];
 
     this.selectedCustomerOption = customer;
+    this.updateCustomerContactValidators(customer);
     this.form.patchValue({
       city: customer.ciudad?.nombre ?? '',
       commune: customer.comuna?.nombre ?? ''
@@ -1305,9 +1308,27 @@ private syncSelectedCustomer(): void {
     normalizedName === 'cliente desconocido'
       ? this.customerOptions[this.customerOptions.length - 1]
       : historicalCustomer;
+  this.updateCustomerContactValidators(this.selectedCustomerOption);
   this.form.patchValue({ city: '', commune: '' });
 }
 
+
+private updateCustomerContactValidators(option: CustomerOption | null): void {
+  const required = !!option && !this.id && !('desconocido' in option);
+  const contactFields = ['address', 'city', 'commune', 'phone'];
+  for (const field of contactFields) {
+    const control = this.form.get(field);
+    if (!control) continue;
+    control.setValidators(required ? [Validators.required] : []);
+    control.updateValueAndValidity({ emitEvent: false });
+  }
+}
+
+get requiresCustomerContact(): boolean {
+  return !!this.selectedCustomerOption
+    && !this.isUnknownCustomerSelected
+    && !this.id;
+}
 
 get isUnknownCustomerSelected(): boolean {
   return (

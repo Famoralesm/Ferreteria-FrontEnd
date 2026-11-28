@@ -1,0 +1,88 @@
+<div class="page-shell invoice-page">
+  <header class="page-header">
+    <div class="page-header-content">
+      <span class="page-kicker">FACTURAS</span>
+      <p>Registro comercial e historial de facturas de la sucursal.</p>
+    </div>
+  </header>
+
+  <section class="page-card invoice-origin-card">
+    <div class="section-heading">
+      <div><h2>Generar desde un pedido</h2><p>Conserva el pedido de origen y copia sus productos, cantidades y precios.</p></div>
+    </div>
+    <div class="origin-controls">
+      <p-select [options]="orders" optionLabel="orderNumber" optionValue="id"
+        [(ngModel)]="selectedOrderId" [ngModelOptions]="{standalone:true}"
+        [filter]="true" filterBy="orderNumber,cliente" [showClear]="true"
+        placeholder="Selecciona un pedido" [loading]="loadingOrders" class="w-full">
+        <ng-template #item let-order>
+          <div class="order-option"><strong>{{order.orderNumber}}</strong><span>{{order.cliente}} · {{order.total | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</span></div>
+        </ng-template>
+      </p-select>
+      <button pButton type="button" label="Generar registro" icon="pi pi-file-plus"
+        [disabled]="!selectedOrderId || saving" [loading]="saving" (click)="createFromOrder()"></button>
+    </div>
+    <small class="helper-text">Un pedido solo puede originar un registro de factura. Los pedidos cancelados o rechazados no se pueden facturar.</small>
+  </section>
+
+  <section class="page-card invoice-manual-card">
+    <div class="section-heading">
+      <div><h2>Factura independiente</h2><p>Registra una venta que no proviene de un pedido.</p></div>
+      <button pButton type="button" [label]="showManualForm ? 'Cerrar formulario' : 'Nueva factura independiente'"
+        [icon]="showManualForm ? 'pi pi-times' : 'pi pi-plus'" severity="success"
+        (click)="showManualForm = !showManualForm"></button>
+    </div>
+
+    @if (showManualForm) {
+      <form [formGroup]="form" (ngSubmit)="createManual()">
+        <div class="form-section">
+          <h3>Datos del cliente</h3>
+          <div class="invoice-form-grid">
+            <div class="form-field"><label for="invoiceCustomer">Nombre / Razón social *</label><input id="invoiceCustomer" pInputText formControlName="customerName">@if (form.get('customerName')?.invalid && form.get('customerName')?.touched) { <small class="field-error">El nombre del cliente es obligatorio.</small> }</div>
+            <div class="form-field"><label for="invoiceRut">RUT</label><input id="invoiceRut" pInputText formControlName="customerRut" placeholder="12.345.678-9"></div>
+            <div class="form-field"><label for="invoiceBusinessName">Razón social</label><input id="invoiceBusinessName" pInputText formControlName="customerBusinessName"></div>
+            <div class="form-field"><label for="invoiceGiro">Giro</label><input id="invoiceGiro" pInputText formControlName="customerGiro"></div>
+            <div class="form-field"><label for="invoiceAddress">Dirección</label><input id="invoiceAddress" pInputText formControlName="customerAddress"></div>
+            <div class="form-field"><label for="invoiceCity">Ciudad</label><input id="invoiceCity" pInputText formControlName="customerCity"></div>
+            <div class="form-field"><label for="invoiceCommune">Comuna</label><input id="invoiceCommune" pInputText formControlName="customerCommune"></div>
+            <div class="form-field"><label for="invoicePhone">Teléfono</label><input id="invoicePhone" pInputText formControlName="customerPhone"></div>
+            <div class="form-field"><label for="invoiceEmail">Correo electrónico</label><input id="invoiceEmail" type="email" pInputText formControlName="customerEmail"></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Detalle de la venta</h3>
+          <div class="invoice-line-editor">
+            <div class="form-field line-description"><label for="lineName">Descripción *</label><input id="lineName" pInputText [(ngModel)]="lineName" [ngModelOptions]="{standalone:true}" placeholder="Producto o servicio"></div>
+            <div class="form-field"><label for="lineQuantity">Cantidad *</label><p-inputNumber inputId="lineQuantity" [(ngModel)]="lineQuantity" [ngModelOptions]="{standalone:true}" [min]="0.0001" [minFractionDigits]="0" [maxFractionDigits]="4"></p-inputNumber></div>
+            <div class="form-field"><label for="lineUnit">Unidad</label><input id="lineUnit" pInputText [(ngModel)]="lineUnitName" [ngModelOptions]="{standalone:true}" placeholder="Unidad base"></div>
+            <div class="form-field"><label for="linePrice">Precio unitario *</label><p-inputNumber inputId="linePrice" [(ngModel)]="lineUnitPrice" [ngModelOptions]="{standalone:true}" mode="currency" currency="CLP" locale="es-CL" [min]="0" [maxFractionDigits]="0"></p-inputNumber></div>
+            <button pButton type="button" icon="pi pi-plus" label="Agregar" (click)="addLine()"></button>
+          </div>
+
+          <div class="invoice-lines-table">
+            <p-table [value]="lines" [tableStyle]="{'min-width':'38rem'}">
+              <ng-template #header><tr><th>Descripción</th><th>Cantidad</th><th>Unidad</th><th>Precio unitario</th><th>Total línea</th><th></th></tr></ng-template>
+              <ng-template #body let-line let-rowIndex="rowIndex"><tr><td>{{line.productName}}</td><td>{{line.quantity}}</td><td>{{line.unitName || '—'}}</td><td>{{line.unitPrice | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</td><td>{{line.quantity * line.unitPrice | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</td><td><button pButton type="button" icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" aria-label="Quitar línea" (click)="removeLine(rowIndex)"></button></td></tr></ng-template>
+              <ng-template #emptymessage><tr><td colspan="6" class="empty-message">Agrega productos para construir el detalle.</td></tr></ng-template>
+            </p-table>
+          </div>
+          <div class="invoice-total"><span>Total comercial registrado</span><strong>{{draftTotal | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</strong></div>
+        </div>
+
+        <div class="form-section"><label for="invoiceNotes">Observaciones</label><textarea id="invoiceNotes" pInputText rows="3" formControlName="notes"></textarea></div>
+        <p class="tax-notice" role="note">Este registro es comercial. No calcula ni desglosa IVA, no asigna folio tributario y no se envía al SII. La integración tributaria se realizará mediante Ferretería DTE.</p>
+        <div class="form-actions"><button pButton type="submit" label="Guardar factura" icon="pi pi-check" [loading]="saving" [disabled]="saving || lines.length === 0"></button></div>
+      </form>
+    }
+  </section>
+
+  <section class="page-card invoice-history-card">
+    <div class="section-heading"><div><h2>Historial de facturas</h2><p>{{invoices.length}} registros comerciales</p></div><button pButton type="button" label="Actualizar" icon="pi pi-refresh" severity="secondary" [outlined]="true" (click)="loadInvoices()"></button></div>
+    <p-table [value]="invoices" [loading]="loading" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10,20,50]" dataKey="id" responsiveLayout="scroll">
+      <ng-template #header><tr><th>Número interno</th><th>Fecha</th><th>Cliente</th><th>Pedido origen</th><th>Sucursal</th><th>Total</th><th>Estado comercial</th><th>Estado tributario</th><th>Acciones</th></tr></ng-template>
+      <ng-template #body let-invoice><tr><td><strong>{{invoice.internalNumber}}</strong></td><td>{{invoice.createdAt | date:'dd/MM/yyyy HH:mm'}}</td><td>{{invoice.customerName}}</td><td>{{invoice.sourceOrderNumber || 'Independiente'}}</td><td>{{invoice.storeName}}</td><td>{{invoice.totalAmount | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</td><td><p-tag [value]="statusLabel(invoice.status)" [severity]="invoice.status === 'REGISTERED' ? 'success' : 'secondary'"></p-tag></td><td><p-tag [value]="taxStatusLabel(invoice.taxStatus)" severity="info"></p-tag></td><td><button pButton type="button" icon="pi pi-ban" severity="danger" [text]="true" [rounded]="true" [disabled]="invoice.status === 'CANCELED' || invoice.taxStatus !== 'NOT_SENT'" aria-label="Anular registro comercial" (click)="cancelInvoice(invoice)"></button></td></tr></ng-template>
+      <ng-template #emptymessage><tr><td colspan="9" class="empty-message">No hay facturas registradas para esta sucursal.</td></tr></ng-template>
+    </p-table>
+  </section>
+</div>

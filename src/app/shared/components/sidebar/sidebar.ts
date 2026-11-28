@@ -54,6 +54,11 @@ export class Sidebar {
 
           if (user.role === Role.ADMIN || user.role === Role.SELLER) {
             items.push({
+              label: 'Facturas',
+              icon: 'pi pi-file',
+              routerLink: ['/invoices']
+            });
+            items.push({
               label: 'Compras',
               icon: 'pi pi-shopping-bag',
               routerLink: ['/purchases']

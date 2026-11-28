@@ -104,11 +104,30 @@ export class HistoryUsers extends HistoryModuleBase{
 @Component({selector:'app-history-suppliers',standalone:true,imports:[CommonModule,FormsModule,ButtonModule,InputTextModule,SelectModule],template:"<section class=\"page-card history-module-card\">\n<div class=\"module-heading\"><div><h2>Historial de Proveedores</h2><p>{{result?.totalElements ?? 0}} registros encontrados</p></div>@if (result) {<span class=\"page-counter\">Página {{result.number+1}} de {{result.totalPages || 1}}</span>}</div>\n<form class=\"history-filters\" (ngSubmit)=\"currentPage=0;search()\">\n<label class=\"filter-field\"><span>Proveedor</span><p-select [options]=\"suppliers\" optionLabel=\"nombre\" optionValue=\"nombre\" [(ngModel)]=\"filters.supplierQuery\" name=\"supplierQuery\" [filter]=\"true\" filterBy=\"nombre,rut\" [showClear]=\"true\" placeholder=\"Buscar proveedor por nombre\" class=\"w-full\" appendTo=\"body\"><ng-template #item let-supplier><span>{{supplier.nombre}}</span></ng-template></p-select></label>\n<label class=\"filter-field\"><span>RUT</span><input pInputText type=\"search\" name=\"supplierRut\" [(ngModel)]=\"filters.supplierRut\" placeholder=\"Buscar por RUT\"></label>\n<label class=\"filter-field\"><span>Comuna</span><input pInputText type=\"search\" name=\"supplierCommune\" [(ngModel)]=\"filters.supplierCommune\" placeholder=\"Buscar por comuna\"></label>\n<label class=\"filter-field\"><span>Ciudad</span><input pInputText type=\"search\" name=\"supplierCity\" [(ngModel)]=\"filters.supplierCity\" placeholder=\"Buscar por ciudad\"></label>\n<label class=\"filter-field\"><span>Acción</span><p-select [options]=\"actionOptions\" [(ngModel)]=\"filters.action\" name=\"action\" [showClear]=\"false\" placeholder=\"Todas\" class=\"w-full\" appendTo=\"body\"><ng-template #item let-action><span>{{actionLabel(action)}}</span></ng-template><ng-template #selectedItem let-action><span>{{action ? actionLabel(action) : 'Todas'}}</span></ng-template></p-select></label>\n<div class=\"filter-actions\"><button pButton type=\"submit\" label=\"Buscar\" icon=\"pi pi-search\" [disabled]=\"loading\"></button><button pButton type=\"button\" label=\"Limpiar\" icon=\"pi pi-filter-slash\" severity=\"secondary\" [outlined]=\"true\" [disabled]=\"loading\" (click)=\"resetFilters()\"></button></div>\n</form>\n<div class=\"history-table-wrapper\"><table class=\"history-table\"><thead><tr><th>Nombre proveedor</th><th>Fecha de actualización</th><th>Acción</th><th>Observación</th><th>Usuario</th><th>Sucursal</th></tr></thead><tbody>\n@if (loading && !result) {<tr><td colspan=\"6\" class=\"table-message\">Cargando historial...</td></tr>}\n@else if (result?.content?.length) {@for (event of result!.content; track event.id) {<tr><td>{{supplierName(event)}}</td><td>{{event.createdAt | date:'dd/MM/yyyy HH:mm:ss'}}</td><td>{{actionLabel(event.action)}}</td><td>{{observation(event,'supplier')}}</td><td>{{event.userName || 'Proceso automático'}}</td><td>{{event.storeName || '—'}}</td></tr>}}\n@else {<tr><td colspan=\"5\" class=\"table-message\">{{loading?'Consultando historial...':'No hay registros para los filtros seleccionados.'}}</td></tr>}\n</tbody></table></div>\n@if (result && result.totalPages>1) {<div class=\"history-pagination\"><button pButton type=\"button\" label=\"Anterior\" icon=\"pi pi-chevron-left\" severity=\"secondary\" [outlined]=\"true\" [disabled]=\"result.first || loading\" (click)=\"changePage(currentPage-1)\"></button><button pButton type=\"button\" label=\"Siguiente\" icon=\"pi pi-chevron-right\" iconPos=\"right\" severity=\"secondary\" [outlined]=\"true\" [disabled]=\"result.last || loading\" (click)=\"changePage(currentPage+1)\"></button></div>}\n</section>",styles:[styles]})
 export class HistorySuppliers extends HistoryModuleBase{
  suppliers:Supplier[]=[];
+ cities:Ciudad[]=[];
+ communes:Comuna[]=[];
+ availableCommunes:Comuna[]=[];
  supplierName(event:AuditLog):string {
   const audited=this.auditField(event,'nombre','name');
   if(audited!=='—') return audited;
   return this.suppliers.find(item=>String(item.id)===event.entityId)?.nombre??'—';
  }
+ onSupplierCityChange():void {
+  this.filters.supplierCommune='';
+  this.filterSupplierCommunes();
+ }
+ private filterSupplierCommunes():void {
+  const city=this.cities.find(item=>item.nombre===this.filters.supplierCity);
+  this.availableCommunes=city
+   ? this.communes.filter(item=>item.id_ciudad===city.id)
+   : [];
+ }
  readonly actionOptions=["CREATED","UPDATED","ACTIVATED","DEACTIVATED"];
- constructor(audit:AuditLogService,notifications:NotificationService,cdr:ChangeDetectorRef,userService:UserService,supplierService:SupplierService) {super('SUPPLIERS',audit,notifications,cdr,userService);supplierService.findAll().subscribe({next:items=>{this.suppliers=items??[];cdr.markForCheck();},error:e=>{console.error('Error cargando proveedores para historial',e);cdr.markForCheck();}});this.search();}
+ constructor(audit:AuditLogService,notifications:NotificationService,cdr:ChangeDetectorRef,userService:UserService,supplierService:SupplierService,cityService:CiudadService,communeService:ComunaService) {
+  super('SUPPLIERS',audit,notifications,cdr,userService);
+  supplierService.findAll().subscribe({next:items=>{this.suppliers=items??[];cdr.markForCheck();},error:e=>{console.error('Error cargando proveedores para historial',e);cdr.markForCheck();}});
+  cityService.findAll().subscribe({next:items=>{this.cities=items??[];cdr.markForCheck();},error:e=>{console.error('Error cargando ciudades para historial de proveedores',e);cdr.markForCheck();}});
+  communeService.findAll().subscribe({next:items=>{this.communes=items??[];this.filterSupplierCommunes();cdr.markForCheck();},error:e=>{console.error('Error cargando comunas para historial de proveedores',e);cdr.markForCheck();}});
+  this.search();
+ }
 }
