@@ -625,8 +625,26 @@ private loadProducts(): void {
       && orderStatus !== 'CANCELED'
       && orderStatus !== 'REJECTED'
       && this.items.length > 0
-      && !this.form.dirty
+      && this.onlyStatusChangedSinceLastSave
       && !this.itemsChanged;
+  }
+
+  /**
+   * Permite registrar el pago cuando el único cambio pendiente es el estado
+   * del pedido (por ejemplo, de Creado a Preparando). El monto y las líneas
+   * siguen siendo los persistidos en el servidor.
+   */
+  private get onlyStatusChangedSinceLastSave(): boolean {
+    if (!this.form.dirty) return true;
+
+    try {
+      const current = JSON.parse(this.currentFormSnapshot()) as { status?: string };
+      const initial = JSON.parse(this.initialFormSnapshot) as { status?: string };
+      current.status = initial.status;
+      return JSON.stringify(current) === this.initialFormSnapshot;
+    } catch {
+      return false;
+    }
   }
 
   get isInRoute(): boolean {
