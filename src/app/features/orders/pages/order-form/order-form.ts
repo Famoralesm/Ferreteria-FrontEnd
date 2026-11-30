@@ -108,6 +108,7 @@ export class OrderForm implements OnInit , OnDestroy {
   private initialFormSnapshot = '';
 
   customers: Customer[] = [];
+  private allCustomers: Customer[] = [];
   customerOptions: CustomerOption[] = [];
   selectedCustomerOption: CustomerOption | null = null;
   itemsTouched = false;
@@ -1213,6 +1214,7 @@ saveOrder(exitAfterSave = false): void {
 
     next: customers => {
 
+      this.allCustomers = customers;
       this.customers = customers.filter(customer => customer.activo);
 
       const unknownOption: UnknownCustomerOption = {
@@ -1314,14 +1316,16 @@ private syncSelectedCustomer(): void {
   const normalizedName = customerName.toLowerCase();
 
   // Buscar primero entre los clientes cargados.
-  const customer = this.customers.find(
+  // Buscar también clientes inactivos para recuperar datos de pedidos históricos.
+  const customer = this.allCustomers.find(
     option =>
       option.nombre.trim().toLowerCase() === normalizedName
   );
 
   if (customer) {
     this.customerOptions = [
-      ...this.customers,
+      ...this.customers.filter(option => option.id !== customer.id),
+      customer,
       {
         id: null,
         nombre: 'Cliente desconocido',
@@ -1381,7 +1385,7 @@ private syncSelectedCustomer(): void {
 
 
 private updateCustomerContactValidators(option: CustomerOption | null): void {
-  const required = !!option && !this.id && !('desconocido' in option);
+  const required = !!option && !('desconocido' in option);
   const contactFields = ['address', 'city', 'commune', 'phone'];
   for (const field of contactFields) {
     const control = this.form.get(field);
@@ -1393,8 +1397,7 @@ private updateCustomerContactValidators(option: CustomerOption | null): void {
 
 get requiresCustomerContact(): boolean {
   return !!this.selectedCustomerOption
-    && !this.isUnknownCustomerSelected
-    && !this.id;
+    && !this.isUnknownCustomerSelected;
 }
 
 get isUnknownCustomerSelected(): boolean {
