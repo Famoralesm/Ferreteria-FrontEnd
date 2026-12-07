@@ -54,6 +54,11 @@ export class Dashboard {
         console.error('Error cargando indicadores del dashboard:', error);
         return of({
           ventasHoy: 0,
+          ventasNetasHoy: 0,
+          costoVentasHoy: 0,
+          utilidadBrutaHoy: 0,
+          margenBrutoHoy: 0,
+          lineasSinCostoHoy: 0,
           pedidosPendientes: 0,
           clientes: 0,
           productos: 0
