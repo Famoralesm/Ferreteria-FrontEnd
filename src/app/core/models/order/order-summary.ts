@@ -8,6 +8,8 @@ export interface OrderSummary {
 
     fecha:string;
 
+    fechaDate?: Date;
+
     total:number;
 
     estado:string;
