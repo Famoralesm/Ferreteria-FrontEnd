@@ -4,6 +4,7 @@ export interface CreateProductRequest {
   description?: string;
 
   price: number;
+  targetProfitPercentage?: number | null;
   wholesalePrice?: number | null;
   wholesaleMinQuantity?: number | null;
   minimumSaleQuantity: number;
