@@ -41,6 +41,12 @@ export interface Order {
 
   paymentReversalReason?: string | null;
 
+  rejectionReason?: string | null;
+
+  rejectionProductsReturned?: boolean;
+
+  rejectionMoneyReturned?: boolean;
+
   status: string;
   
   statusChangedAt: string;
