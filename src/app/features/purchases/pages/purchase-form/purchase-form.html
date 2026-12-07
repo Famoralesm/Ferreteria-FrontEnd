@@ -107,14 +107,14 @@
             </div>
 
             <div class="form-field unit-price-field">
-              <label>Precio unitario <span>*</span></label>
+              <label>Precio neto unitario <span>*</span></label>
               <p-inputnumber [(ngModel)]="draftLine.unitPurchasePrice" [ngModelOptions]="{standalone:true}"
                 mode="currency" currency="CLP" locale="es-CL" [min]="0"
                 [maxFractionDigits]="2" [minFractionDigits]="0"></p-inputnumber>
             </div>
 
             <div class="form-field entry-subtotal">
-              <label>Subtotal</label>
+              <label>Subtotal neto</label>
               <strong>{{ (draftLine.quantity * draftLine.unitPurchasePrice) | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL' }}</strong>
             </div>
 
@@ -137,8 +137,8 @@
               <span>Producto</span>
               <span>Presentación</span>
               <span>Cantidad</span>
-              <span>Precio unitario</span>
-              <span>Subtotal</span>
+              <span>Precio neto unitario</span>
+              <span>Subtotal neto</span>
               <span>Acciones</span>
             </div>
             @for (line of visibleLines; track $index; let i = $index) {
