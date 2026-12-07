@@ -118,8 +118,17 @@
         <app-stat-card title="Productos" [value]="stats.productos.toString()" icon="pi pi-box"></app-stat-card>
         <app-stat-card title="Pedidos pendientes" [value]="stats.pedidosPendientes.toString()" icon="pi pi-shopping-cart"></app-stat-card>
         <app-stat-card title="Clientes" [value]="stats.clientes.toString()" icon="pi pi-users"></app-stat-card>
-        <app-stat-card title="Ventas hoy" [value]="(stats.ventasHoy | currency:'CLP':'symbol':'1.0-0':'es-CL') ?? '$0'" icon="pi pi-dollar"></app-stat-card>
+        <app-stat-card title="Ventas brutas hoy" [value]="stats.ventasHoy | currency:'CLP':'symbol':'1.0-0':'es-CL'" icon="pi pi-dollar"></app-stat-card>
+        <app-stat-card title="Ventas netas hoy" [value]="stats.ventasNetasHoy | currency:'CLP':'symbol':'1.0-0':'es-CL'" icon="pi pi-wallet"></app-stat-card>
+        <app-stat-card title="Costo de ventas" [value]="stats.costoVentasHoy | currency:'CLP':'symbol':'1.0-0':'es-CL'" icon="pi pi-shopping-bag"></app-stat-card>
+        <app-stat-card [title]="stats.lineasSinCostoHoy > 0 ? 'Utilidad parcial' : 'Utilidad bruta hoy'" [value]="stats.utilidadBrutaHoy | currency:'CLP':'symbol':'1.0-0':'es-CL'" icon="pi pi-chart-line"></app-stat-card>
+        <app-stat-card title="Margen bruto" [value]="(stats.margenBrutoHoy | number:'1.1-2':'es-CL') + '%'" icon="pi pi-percentage"></app-stat-card>
       </div>
+      @if (stats.lineasSinCostoHoy > 0) {
+        <p class="dashboard-cost-warning" role="status">
+          Hay {{ stats.lineasSinCostoHoy }} línea(s) de venta sin costo histórico registrado. La utilidad mostrada es parcial; las ventas anteriores a la captura de costos deben revisarse.
+        </p>
+      }
     </section>
   }
 </div>
