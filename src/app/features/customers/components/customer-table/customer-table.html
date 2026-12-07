@@ -103,7 +103,6 @@
             [icon]="customer.activo ? 'pi pi-power-off' : 'pi pi-check-circle'"
             [severity]="customer.activo ? 'danger' : 'success'"
             [attr.aria-label]="customer.activo ? 'Desactivar cliente' : 'Activar cliente'"
-            [pTooltip]="customer.activo ? 'Desactivar cliente' : 'Activar cliente'"
             rounded
             (click)="toggleActive.emit(customer.id)">
           </button>
