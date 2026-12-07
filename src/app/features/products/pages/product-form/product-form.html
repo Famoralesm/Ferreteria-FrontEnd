@@ -22,6 +22,18 @@
 
     <form [formGroup]="form" class="product-form">
 
+      <nav class="product-tabs" role="tablist" aria-label="Secciones del producto">
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'info'"
+          [class.active]="activeTab === 'info'" (click)="activeTab = 'info'">
+          <i class="pi pi-box"></i> Información del producto
+        </button>
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'pricing'"
+          [class.active]="activeTab === 'pricing'" (click)="activeTab = 'pricing'">
+          <i class="pi pi-calculator"></i> Definición de precio
+        </button>
+      </nav>
+
+      @if (activeTab === 'info') {
       <!-- INFORMACIÓN DEL PRODUCTO -->
       <section class="form-section">
 
@@ -61,67 +73,6 @@
               </textarea>
             </div>
             
-            <div class="form-field">
-              <label for="price">Precio por {{ baseUnitName || "unidad base" }} <span>*</span></label>
-              <p-inputNumber
-                id="price"
-                formControlName="price"
-                mode="currency"
-                currency="CLP"
-                locale="es-CL"
-                [min]="0"
-                class="w-full">
-              </p-inputNumber>
-              <small>Valor por {{ baseUnitName || "unidad base pendiente de configurar" }}{{ baseUnitSymbol ? " (" + baseUnitSymbol + ")" : "" }}.</small>
-              <app-field-error [control]="form.get('price')" [messages]="{ required: 'El precio es obligatorio.', min: 'El precio no puede ser negativo.' }" />
-            </div>
-            <div class="form-field wholesale-field">
-              <label for="wholesalePrice">Precio mayorista por {{ baseUnitName || "unidad base" }}</label>
-              <p-inputNumber
-                id="wholesalePrice"
-                formControlName="wholesalePrice"
-                mode="currency"
-                currency="CLP"
-                locale="es-CL"
-                [min]="0"
-                [showClear]="true"
-                class="w-full">
-              </p-inputNumber>
-              <small>Precio unitario que se aplicará al alcanzar la cantidad mayorista.</small>
-            </div>
-
-            <div class="form-field wholesale-field">
-              <label for="wholesaleMinQuantity">Umbral mayorista ({{ baseUnitName || "unidad base" }})</label>
-              <p-inputNumber
-                id="wholesaleMinQuantity"
-                formControlName="wholesaleMinQuantity"
-                [min]="0.0001"
-                [minFractionDigits]="0"
-                [maxFractionDigits]="4"
-                [showClear]="true"
-                [useGrouping]="false"
-                class="w-full">
-              </p-inputNumber>
-              <small>Deja ambos campos vacíos si el producto no tiene precio mayorista.</small>
-            </div>
-            @if (id) {
-              <div class="audit-grid">
-
-                <div>
-                  <span>Creado</span>
-                  <strong>{{ form.get('createdAt')?.value || '-' }}</strong>
-                </div>
-
-                <div>
-                  <span>Última actualización</span>
-                  <strong>{{ form.get('updatedAt')?.value || '-' }}</strong>
-                </div>
-
-              </div>
-            }
-            
-
-
           </div>
 
           <!-- COLUMNA 2 -->
@@ -262,7 +213,67 @@
         </div>
 
       </section>
-
+      } @else {
+        <section class="form-section pricing-definition">
+          <div class="pricing-heading">
+            <h3>Definición de precio por {{ baseUnitName || 'unidad base' }}</h3>
+            <p>El precio de venta se guarda con IVA incluido. La rentabilidad se calcula con valores netos.</p>
+          </div>
+          <div class="pricing-grid">
+            <div class="form-field">
+              <label>Costo neto del producto</label>
+              <div class="pricing-value">{{ formatClp(purchaseCostNetBaseUnit) }}</div>
+              <small>
+                @if (purchaseCostNetBaseUnit !== null) {
+                  Última compra recibida convertida a {{ baseUnitName || 'unidad base' }}
+                } @else {
+                  Aún no existe una compra recibida; ingresa el precio final manualmente.
+                }
+              </small>
+            </div>
+            <div class="form-field">
+              <label for="price">Precio final de venta (IVA incluido) *</label>
+              <p-inputNumber id="price" formControlName="price" mode="currency" currency="CLP"
+                locale="es-CL" [min]="0" class="w-full" [disabled]="readOnlyMode"></p-inputNumber>
+              <small>Precio que pagará el cliente por {{ baseUnitName || 'unidad base' }}.</small>
+              <app-field-error [control]="form.get('price')" [messages]="{ required: 'El precio es obligatorio.', min: 'El precio no puede ser negativo.' }" />
+            </div>
+            <div class="form-field">
+              <label>Precio de venta neto</label>
+              <div class="pricing-value">{{ formatClp(salePriceNet) }}</div>
+              <small>Precio final dividido por 1,19.</small>
+            </div>
+            <div class="form-field">
+              <label for="gainPercent">Porcentaje de ganancia sobre costo (%)</label>
+              <input id="gainPercent" pInputText type="number" min="0" step="0.01"
+                [value]="gainPercent ?? ''" [disabled]="readOnlyMode || purchaseCostNetBaseUnit === null"
+                (input)="onGainPercentInput($event)" placeholder="Ej: 30">
+              <small>Al modificarlo, se recalcula el precio neto y el precio final con IVA.</small>
+            </div>
+            <div class="pricing-summary">
+              <div><span>IVA de venta (19%)</span><strong>{{ formatClp(saleVatAmount) }}</strong></div>
+              <div><span>Ganancia estimada</span><strong>{{ formatClp(profitAmount) }}</strong></div>
+              <div><span>Ganancia sobre costo</span><strong>{{ gainPercent === null ? 'Sin costo' : (gainPercent | number:'1.1-2':'es-CL') + '%' }}</strong></div>
+            </div>
+          </div>
+          <div class="pricing-divider"></div>
+          <h3>Precio mayorista</h3>
+          <div class="pricing-grid">
+            <div class="form-field">
+              <label for="wholesalePrice">Precio mayorista final (IVA incluido) por {{ baseUnitName || 'unidad base' }}</label>
+              <p-inputNumber id="wholesalePrice" formControlName="wholesalePrice" mode="currency"
+                currency="CLP" locale="es-CL" [min]="0" [showClear]="true" class="w-full"></p-inputNumber>
+            </div>
+            <div class="form-field">
+              <label for="wholesaleMinQuantity">Umbral mayorista ({{ baseUnitName || 'unidad base' }})</label>
+              <p-inputNumber id="wholesaleMinQuantity" formControlName="wholesaleMinQuantity"
+                [min]="0.0001" [minFractionDigits]="0" [maxFractionDigits]="4"
+                [showClear]="true" [useGrouping]="false" class="w-full"></p-inputNumber>
+              <small>Deja ambos campos vacíos si el producto no tiene precio mayorista.</small>
+            </div>
+          </div>
+        </section>
+      }
 
       <!-- ACCIONES -->
       <div class="form-actions">
