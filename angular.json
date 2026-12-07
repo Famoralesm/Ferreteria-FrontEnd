@@ -61,6 +61,10 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+          "allowedHosts": ["overtone-septum-reformed.ngrok-free.dev"],
+          "proxyConfig": "proxy.conf.json"
+        },
           "configurations": {
             "production": {
               "buildTarget": "Ferreteria-FrontEnd:build:production"
