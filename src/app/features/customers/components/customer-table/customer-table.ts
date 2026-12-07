@@ -39,6 +39,6 @@ export class CustomerTable {
   edit = new EventEmitter<number>();
 
   @Output()
-  delete = new EventEmitter<number>();
+  toggleActive = new EventEmitter<number>();
 
 }
