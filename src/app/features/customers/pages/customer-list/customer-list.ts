@@ -113,20 +113,36 @@ delete(id: number): void {
     return;
   }
 
-  if (!confirm(`¿Eliminar al cliente "${customer.nombre}"?`)) {
+  const action = customer.activo ? 'desactivar' : 'activar';
+  if (!confirm(`¿Deseas ${action} al cliente "${customer.nombre}"?`)) {
     return;
   }
 
-  this.customerService.delete(id).subscribe({
+  const request = {
+    rut: customer.rut,
+    nombre: customer.nombre,
+    razonSocial: customer.razonSocial,
+    giro: customer.giro,
+    direccion: customer.direccion,
+    ciudad: { id: customer.ciudad.id },
+    comuna: { id: customer.comuna.id },
+    email: customer.email,
+    telefono: customer.telefono,
+    activo: !customer.activo
+  };
+
+  const operation = customer.activo
+    ? this.customerService.delete(id)
+    : this.customerService.update(id, request);
+
+  operation.subscribe({
 
     next: () => {
 
-      this.customers = this.customers.filter(
-        item => item.id !== id
-      );
+      customer.activo = !customer.activo;
 
     this.notificationService.success(
-      `Se ha eliminado el cliente "${customer.nombre}" con éxito.`
+      `Cliente "${customer.nombre}" ${customer.activo ? 'activado' : 'desactivado'} correctamente.`
     );
 
       this.cdr.detectChanges();
@@ -136,7 +152,7 @@ delete(id: number): void {
       console.error('Error eliminando cliente:', err);
       
       this.notificationService.error(
-        'No se pudo eliminar el cliente. Inténtalo nuevamente.'
+        'No se pudo cambiar el estado del cliente. Inténtalo nuevamente.'
       );
     }
 
