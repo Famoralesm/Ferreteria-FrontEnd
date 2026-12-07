@@ -8,6 +8,7 @@ export interface OrderItem {
   unitName?: string;
   conversionFactor?: number;
   quantityInBaseUnit?: number;
+  costPriceSnapshot?: number | null;
   unitPrice: number;
   totalPrice: number;
   wholesaleApplied?: boolean;
