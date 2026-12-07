@@ -5,6 +5,7 @@ export interface Product {
   description?: string | null;
 
   price: number;
+  targetProfitPercentage?: number | null;
   purchaseCostNetBaseUnit?: number | null;
   wholesalePrice?: number | null;
   wholesaleMinQuantity?: number | null;
