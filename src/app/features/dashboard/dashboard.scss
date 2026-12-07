@@ -28,3 +28,15 @@
 @media (max-width:1250px) { .dashboard-charts-grid { grid-template-columns:1fr 1fr; } .dashboard-charts-grid > :last-child { grid-column:1 / -1; } }
 @media (max-width:900px) { .dashboard-charts-grid { grid-template-columns:1fr; } .dashboard-charts-grid > :last-child { grid-column:auto; } .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:650px) { .stats { grid-template-columns:1fr; } .status-chart-card { flex-direction:column; align-items:stretch; } .status-donut { align-self:center; } }
+
+
+.dashboard-cost-warning {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid #d97706;
+  border-radius: 6px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 13px;
+  line-height: 1.5;
+}
