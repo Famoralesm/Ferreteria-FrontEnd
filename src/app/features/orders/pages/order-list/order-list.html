@@ -6,8 +6,9 @@
     </div>
   </div>
 
-  @if (orders$ | async; as filteredOrders) {
+  @if (filteredOrders$ | async; as filteredOrders) {
     <div class="order-tools">
+      <app-order-toolbar (searchChange)="onSearchChange($event)"></app-order-toolbar>
       <div class="page-info order-total">
         <i class="pi pi-shopping-cart"></i>
         <span>Total de pedidos: <strong>{{ filteredOrders.length }}</strong></span>
