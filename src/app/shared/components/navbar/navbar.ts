@@ -36,7 +36,6 @@ import { environment } from '../../../../environments/environment';
     BadgeModule,
     MenuModule,
     SelectModule,
-    InputTextModule
   ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss'
