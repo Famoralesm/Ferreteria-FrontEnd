@@ -68,6 +68,9 @@ export class ProductForm implements OnInit {
   savingBrand = false;
   currentStock = 0;
   currentStockMinimo = 0;
+  purchaseCostNetBaseUnit: number | null = null;
+  gainPercent: number | null = null;
+  activeTab: 'info' | 'pricing' = 'info';
   currentStoreName = '';
   baseUnitName: string | null = null;
   baseUnitSymbol: string | null = null;
@@ -169,20 +172,6 @@ export class ProductForm implements OnInit {
       brand: [''],
       brandId: [null, Validators.required],
 
-      createdAt: [
-        {
-          value: '',
-          disabled: true
-        }
-      ],
-
-      updatedAt: [
-        {
-          value: '',
-          disabled: true
-        }
-      ],
-
       wholesalePrice: [null, Validators.min(0)],
       
       minimumSaleQuantity: [1, [Validators.required, Validators.min(0.0001)]],
@@ -191,6 +180,9 @@ export class ProductForm implements OnInit {
 
     });
 
+    this.form.get('price')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(value => this.updateGainPercent(value));
   }
 
 
@@ -261,6 +253,7 @@ ngOnDestroy(): void {
         this.currentStock = product.stock ?? 0;
         this.currentStock = product.stock ?? 0;
         this.currentStockMinimo = product.stockMinimo ?? 0;
+        this.purchaseCostNetBaseUnit = product.purchaseCostNetBaseUnit ?? null;
         this.baseUnitName = product.baseUnitName ?? null;
         this.baseUnitSymbol = product.baseUnitSymbol ?? null;
 
@@ -275,8 +268,6 @@ ngOnDestroy(): void {
           category: product.category,
           brand: product.brand,
           brandId: product.brandId ?? null,
-          createdAt: product.createdAt,
-          updatedAt: product.updatedAt,
           wholesalePrice: product.wholesalePrice,
           wholesaleMinQuantity: product.wholesaleMinQuantity,
           minimumSaleQuantity: product.minimumSaleQuantity ?? 1,
@@ -284,6 +275,7 @@ ngOnDestroy(): void {
         });
 
         if (this.readOnlyMode) this.form.disable({ emitEvent: false });
+        this.updateGainPercent(product.price);
         this.form.markAsPristine();
 
       },
@@ -300,6 +292,45 @@ ngOnDestroy(): void {
 
 }
 
+
+  private updateGainPercent(grossPrice: number | null | undefined): void {
+    const cost = this.purchaseCostNetBaseUnit;
+    if (cost === null || cost <= 0 || grossPrice === null || grossPrice === undefined) {
+      this.gainPercent = null;
+      return;
+    }
+    const saleNet = Number(grossPrice) / 1.19;
+    this.gainPercent = ((saleNet - cost) / cost) * 100;
+  }
+
+  onGainPercentInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const percent = Number(input.value);
+    const cost = this.purchaseCostNetBaseUnit;
+    if (!Number.isFinite(percent) || cost === null || cost <= 0) return;
+    this.gainPercent = percent;
+    const saleNet = cost * (1 + percent / 100);
+    this.form.get('price')?.setValue(Math.round(saleNet * 1.19));
+  }
+
+  get salePriceNet(): number {
+    return Number(this.form.get('price')?.value ?? 0) / 1.19;
+  }
+
+  get saleVatAmount(): number {
+    const gross = Number(this.form.get('price')?.value ?? 0);
+    return gross - this.salePriceNet;
+  }
+
+  get profitAmount(): number {
+    return this.purchaseCostNetBaseUnit === null ? 0 : this.salePriceNet - this.purchaseCostNetBaseUnit;
+  }
+
+  formatClp(value: number | null): string {
+    if (value === null || !Number.isFinite(value)) return 'Sin información';
+    return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 })
+      .format(Math.round(value));
+  }
 
   save(): void {
   if (this.form.invalid || this.uploadingImage) {
