@@ -1,5 +1,10 @@
 export interface Dashboard {
   ventasHoy: number;
+  ventasNetasHoy: number;
+  costoVentasHoy: number;
+  utilidadBrutaHoy: number;
+  margenBrutoHoy: number;
+  lineasSinCostoHoy: number;
   pedidosPendientes: number;
   clientes: number;
   productos: number;
