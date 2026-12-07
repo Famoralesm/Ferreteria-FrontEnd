@@ -366,6 +366,38 @@
           </div>
         }
 
+  @if (rejectionDialogVisible) {
+    <div class="payment-dialog-backdrop" role="presentation">
+      <section class="payment-dialog rejection-dialog" role="dialog" aria-modal="true" aria-labelledby="rejection-dialog-title">
+        <h3 id="rejection-dialog-title">Confirmar rechazo del pedido</h3>
+        <p>El rechazo requiere registrar el motivo y confirmar las devoluciones correspondientes.</p>
+        <div class="form-field">
+          <label for="rejectionReason">Motivo del rechazo *</label>
+          <textarea id="rejectionReason" pInputText rows="4" [(ngModel)]="rejectionReason"
+            [ngModelOptions]="{standalone: true}" placeholder="Describe el motivo del rechazo"></textarea>
+        </div>
+        <label class="payment-check">
+          <input type="checkbox" [(ngModel)]="rejectionProductsReturned" [ngModelOptions]="{standalone: true}">
+          <span>Confirmo que recibí físicamente todos los productos devueltos</span>
+        </label>
+        @if (paymentStatus === 'PAID') {
+          <label class="payment-check">
+            <input type="checkbox" [(ngModel)]="rejectionMoneyReturned" [ngModelOptions]="{standalone: true}">
+            <span>Confirmo que devolví el dinero al cliente</span>
+          </label>
+        } @else {
+          <small class="payment-hint">El pedido no registra un pago recibido; no corresponde confirmar una devolución de dinero.</small>
+        }
+        <div class="payment-dialog-actions">
+          <button pButton type="button" label="Volver" severity="secondary" [outlined]="true"
+            [disabled]="savingOrder" (click)="cancelRejection()"></button>
+          <button pButton type="button" label="Confirmar rechazo" icon="pi pi-check" severity="danger"
+            [loading]="savingOrder" [disabled]="savingOrder" (click)="confirmRejection()"></button>
+        </div>
+      </section>
+    </div>
+  }
+
   <div class="form-actions">
 
     @if (id) {
