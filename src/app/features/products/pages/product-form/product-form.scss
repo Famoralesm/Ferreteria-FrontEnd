@@ -423,3 +423,120 @@
 .brand-dialog h3 { margin: 0; }
 .brand-dialog label { font-weight: 600; }
 .brand-dialog input { width: 100%; }
+
+
+.product-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.product-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.product-tabs button.active {
+  color: #1d4ed8;
+  border-bottom-color: #2563eb;
+}
+
+.pricing-definition {
+  min-height: 390px;
+}
+
+.pricing-heading h3,
+.pricing-definition h3 {
+  margin: 0 0 8px;
+  color: #243447;
+}
+
+.pricing-heading p {
+  margin: 0 0 22px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.pricing-value {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #243447;
+  font-weight: 700;
+}
+
+.pricing-summary {
+  display: grid;
+  gap: 0;
+  align-self: stretch;
+  padding: 0 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+
+.pricing-summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e8edf2;
+}
+
+.pricing-summary div:last-child {
+  border-bottom: 0;
+}
+
+.pricing-summary span {
+  color: #475569;
+}
+
+.pricing-summary strong {
+  color: #243447;
+  white-space: nowrap;
+}
+
+.pricing-divider {
+  height: 1px;
+  margin: 26px 0 20px;
+  background: #e2e8f0;
+}
+
+@media (max-width: 768px) {
+  .product-tabs {
+    overflow-x: auto;
+  }
+
+  .product-tabs button {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+}
