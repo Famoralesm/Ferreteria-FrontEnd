@@ -1,3 +1,5 @@
+import { CommonModule } from '@angular/common';
+
 import {
   Component,
   inject,
@@ -39,6 +41,7 @@ import { Brand } from '../../../../core/models/product/brand';
   standalone: true,
 
   imports: [
+    CommonModule,
     ReactiveFormsModule,
     InputTextModule,
     ButtonModule,
