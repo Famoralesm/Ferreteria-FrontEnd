@@ -73,6 +73,7 @@ export class ProductForm implements OnInit {
   currentStockMinimo = 0;
   purchaseCostNetBaseUnit: number | null = null;
   gainPercent: number | null = null;
+  private updatingPriceFromTarget = false;
   activeTab: 'info' | 'pricing' = 'info';
   currentStoreName = '';
   baseUnitName: string | null = null;
@@ -303,6 +304,7 @@ ngOnDestroy(): void {
 
 
   private updateGainPercent(grossPrice: number | null | undefined): void {
+    if (this.updatingPriceFromTarget) return;
     const cost = this.purchaseCostNetBaseUnit;
     if (cost === null || cost <= 0 || grossPrice === null || grossPrice === undefined) {
       this.gainPercent = null;
@@ -317,11 +319,13 @@ ngOnDestroy(): void {
     const input = event.target as HTMLInputElement;
     const percent = Number(input.value);
     const cost = this.purchaseCostNetBaseUnit;
-    if (!Number.isFinite(percent) || cost === null || cost <= 0) return;
+    if (!Number.isFinite(percent) || percent < 0 || cost === null || cost <= 0) return;
     this.gainPercent = percent;
     this.form.get('targetProfitPercentage')?.setValue(percent, { emitEvent: false });
     const saleNet = cost * (1 + percent / 100);
+    this.updatingPriceFromTarget = true;
     this.form.get('price')?.setValue(Math.round(saleNet * 1.19));
+    this.updatingPriceFromTarget = false;
   }
 
   get salePriceNet(): number {
