@@ -388,7 +388,7 @@
         <p>El rechazo requiere registrar el motivo y confirmar las devoluciones correspondientes.</p>
         <div class="form-field">
           <label for="rejectionReason">Motivo del rechazo *</label>
-          <textarea id="rejectionReason" pInputText rows="4" [(ngModel)]="rejectionReason"
+          <textarea id="rejectionReason" pInputText rows="4" maxlength="450" [(ngModel)]="rejectionReason"
             [ngModelOptions]="{standalone: true}" placeholder="Describe el motivo del rechazo"></textarea>
         </div>
         <label class="payment-check">
