@@ -118,6 +118,11 @@ delete(id: number): void {
     return;
   }
 
+  if (!customer.ciudad?.id || !customer.comuna?.id) {
+    this.notificationService.error('No es posible cambiar el estado: el cliente no tiene ciudad o comuna asociada.');
+    return;
+  }
+
   const request = {
     rut: customer.rut,
     nombre: customer.nombre,
