@@ -1145,6 +1145,10 @@ saveOrder(exitAfterSave = false): void {
           this.paymentReversedAt = order.paymentReversedAt ?? this.paymentReversedAt;
           this.paymentReversedBy = order.paymentReversedBy ?? this.paymentReversedBy;
           this.paymentReversalReason = order.paymentReversalReason ?? this.paymentReversalReason;
+          if (order.status === 'REJECTED') {
+            this.rejectionDialogVisible = false;
+            this.rejectionConfirmed = false;
+          }
           if (this.paymentStatus === 'PAID' || this.paymentStatus === 'REVERSED') {
             this.form.get('paymentMethod')?.disable({ emitEvent: false });
           }
