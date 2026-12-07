@@ -143,6 +143,14 @@
           Pago reversado por {{ paymentReversedBy?.name || paymentReversedBy?.email || 'usuario' }}
           @if (paymentReversedAt) { · {{ paymentReversedAt | date:'dd/MM/yyyy HH:mm' }} }
         </small>
+        @if (paymentReversalReason) {
+          <small class="payment-audit">Motivo: {{ paymentReversalReason }}</small>
+        }
+        @if (form.get('status')?.value === 'REJECTED') {
+          <small class="payment-audit">
+            Productos recibidos: {{ form.get('status')?.value === 'REJECTED' ? 'Confirmado' : '—' }}
+          </small>
+        }
       }
     </div>
     <app-field-error [control]="form.get('paymentMethod')" [messages]="{ required: 'Selecciona un método de pago.' }" />
