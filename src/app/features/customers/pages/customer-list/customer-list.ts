@@ -103,7 +103,7 @@ loadCustomers(): void {
 
   }
 
-delete(id: number): void {
+toggleActive(id: number): void {
 
   const customer = this.customers.find(
     item => item.id === id
