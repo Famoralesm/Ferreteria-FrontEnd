@@ -1,12 +1,11 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError, filter, map, shareReplay, switchMap } from 'rxjs/operators';
 import { StoreService } from '../../../../core/services/store.service';
 import { ButtonModule } from 'primeng/button';
 import { OrderTable } from '../../components/order-table/order-table';
-import { OrderToolbar } from '../../components/order-toolbar/order-toolbar';
 import { OrderService } from '../../../../core/services/order.service';
 import { OrderSummary } from '../../../../core/models/order/order-summary';
 import { buildOrderReceiptHtml } from '../../utils/order-receipt';
@@ -20,13 +19,12 @@ interface StatusThreshold {
 @Component({
   selector: 'app-order-list',
   standalone: true,
-  imports: [CommonModule, ButtonModule, OrderToolbar, OrderTable],
+  imports: [CommonModule, ButtonModule, OrderTable],
   templateUrl: './order-list.html',
   styleUrl: './order-list.scss',
 })
 export class OrderList {
-  private readonly searchTerm$ = new BehaviorSubject<string>('');
-  readonly filteredOrders$: Observable<OrderSummary[]>;
+  readonly orders$: Observable<OrderSummary[]>;
 
   private readonly statusThresholds: Record<string, StatusThreshold> = {
     CREATED: { yellow: 24 * 60 * 60 * 1000, orange: 36 * 60 * 60 * 1000, red: 48 * 60 * 60 * 1000 },
@@ -51,30 +49,7 @@ export class OrderList {
       shareReplay({ bufferSize: 1, refCount: true })
     );
 
-    this.filteredOrders$ = combineLatest([orders$, this.searchTerm$]).pipe(
-      map(([orders, term]) => this.filterOrders(orders, term)),
-      shareReplay({ bufferSize: 1, refCount: true })
-    );
-  }
-
-  onSearchChange(term: string): void {
-    this.searchTerm$.next(term);
-  }
-
-  private filterOrders(orders: OrderSummary[], searchTerm: string): OrderSummary[] {
-    const term = this.normalize(searchTerm);
-    if (!term) return [...orders];
-
-    return orders.filter(order => {
-      const date = new Date(order.fecha);
-      const formattedDate = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('es-CL');
-      const fields = [order.orderNumber, order.id, order.cliente, order.fecha, formattedDate, order.total, order.estado];
-      return fields.some(value => this.normalize(value).includes(term));
-    });
-  }
-
-  private normalize(value: unknown): string {
-    return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    this.orders$ = orders$;
   }
 
   private getElapsedMs(order: OrderSummary): number {
