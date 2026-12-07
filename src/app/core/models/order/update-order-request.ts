@@ -26,6 +26,14 @@ export interface UpdateOrderRequest {
     paymentMethod: string;
 
     notes: string;
+
+    status?: string;
+
+    rejectionReason?: string;
+
+    productsReturned?: boolean;
+
+    moneyReturned?: boolean;
     
     items: CreateOrderItemRequest[];
 
