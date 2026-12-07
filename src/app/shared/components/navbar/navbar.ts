@@ -170,8 +170,11 @@ export class Navbar implements OnInit {
       .subscribe({
 
       next: stores => {
-        this.stores = [...stores];
-        this.loadingStores = false;
+        this.ngZone.run(() => {
+          this.stores = [...stores];
+          this.loadingStores = false;
+          this.changeDetector.detectChanges();
+        });
       },
 
       error: error => {
