@@ -101,6 +101,12 @@ export class OrderForm implements OnInit , OnDestroy {
   paymentReversedBy?: { name?: string; email?: string } | null;
   paymentReversalReason?: string | null;
   paymentDialogVisible = false;
+  rejectionDialogVisible = false;
+  rejectionConfirmed = false;
+  rejectionReason = '';
+  rejectionProductsReturned = false;
+  rejectionMoneyReturned = false;
+  private rejectionExitAfterSave = false;
   paymentSaving = false;
   savingOrder = false;
   paymentTotalAmount = 0;
@@ -378,6 +384,9 @@ private loadProducts(): void {
           this.paymentReversedAt = order.paymentReversedAt ?? null;
           this.paymentReversedBy = order.paymentReversedBy ?? null;
           this.paymentReversalReason = order.paymentReversalReason ?? null;
+          this.rejectionReason = order.rejectionReason ?? '';
+          this.rejectionProductsReturned = order.rejectionProductsReturned ?? false;
+          this.rejectionMoneyReturned = order.rejectionMoneyReturned ?? false;
 
           this.syncSelectedCustomer();
           this.items = order.items.map(item => {
@@ -525,6 +534,38 @@ private loadProducts(): void {
         );
       }
     });
+  }
+
+  confirmRejection(): void {
+    if (!this.rejectionReason.trim()) {
+      this.notificationService.warning('Debes ingresar el motivo del rechazo.');
+      return;
+    }
+    if (!this.rejectionProductsReturned) {
+      this.notificationService.warning('Confirma la recepción física de los productos.');
+      return;
+    }
+    if (this.paymentStatus === 'PAID' && !this.rejectionMoneyReturned) {
+      this.notificationService.warning('Confirma la devolución del dinero.');
+      return;
+    }
+    this.rejectionConfirmed = true;
+    this.saveOrder(this.rejectionExitAfterSave);
+  }
+
+  cancelRejection(): void {
+    this.rejectionDialogVisible = false;
+    this.rejectionConfirmed = false;
+    this.rejectionReason = '';
+    this.rejectionProductsReturned = false;
+    this.rejectionMoneyReturned = false;
+    // La edición del estado se revierte recargando el pedido para no dejar
+    // un rechazo accidental pendiente en el formulario.
+    if (this.id) {
+      this.orderService.findById(this.id).subscribe(order => {
+        this.form.patchValue({ status: order.status }, { emitEvent: false });
+      });
+    }
   }
 
   openPaymentConfirmation(): void {
@@ -1033,6 +1074,12 @@ saveOrder(exitAfterSave = false): void {
   this.form.markAllAsTouched();
   this.itemsTouched = this.items.length === 0;
 
+  if (this.id && this.form.get('status')?.value === 'REJECTED' && !this.rejectionConfirmed) {
+    this.rejectionExitAfterSave = exitAfterSave;
+    this.rejectionDialogVisible = true;
+    return;
+  }
+
   if (this.form.invalid || this.itemsTouched) {
     this.cdr.detectChanges();
     return;
@@ -1068,7 +1115,9 @@ saveOrder(exitAfterSave = false): void {
     paymentMethod: formValue.paymentMethod,
     notes: formValue.notes,
     status: formValue.status,
-    
+    rejectionReason: this.rejectionReason,
+    productsReturned: this.rejectionProductsReturned,
+    moneyReturned: this.rejectionMoneyReturned,
 
     items: this.items.map(item => ({
       productId: item.productId,
