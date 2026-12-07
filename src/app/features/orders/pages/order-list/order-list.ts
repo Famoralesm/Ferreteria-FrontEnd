@@ -42,7 +42,7 @@ export class OrderList {
     const orders$ = this.storeService.selectedStore$.pipe(
       filter(store => store !== null),
       switchMap(store => this.orderService.findAll(store.id).pipe(
-        map(data => this.sortByUrgency(data.map(order => ({ ...order, fechaDate: new Date(order.fecha) }))),
+        map(data => this.sortByUrgency(data.map(order => ({ ...order, fechaDate: new Date(order.fecha) })))),
         catchError(err => {
           console.error('Error cargando pedidos:', err);
           return of([] as OrderSummary[]);
