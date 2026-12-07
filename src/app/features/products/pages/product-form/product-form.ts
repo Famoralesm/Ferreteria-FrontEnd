@@ -175,6 +175,7 @@ export class ProductForm implements OnInit {
       brand: [''],
       brandId: [null, Validators.required],
 
+      targetProfitPercentage: [null, Validators.min(0)],
       wholesalePrice: [null, Validators.min(0)],
       
       minimumSaleQuantity: [1, [Validators.required, Validators.min(0.0001)]],
@@ -267,6 +268,7 @@ ngOnDestroy(): void {
           name: product.name,
           description: product.description,
           price: product.price,
+          targetProfitPercentage: product.targetProfitPercentage ?? null,
           active: product.active,
           category: product.category,
           brand: product.brand,
@@ -278,7 +280,11 @@ ngOnDestroy(): void {
         });
 
         if (this.readOnlyMode) this.form.disable({ emitEvent: false });
-        this.updateGainPercent(product.price);
+        if (product.targetProfitPercentage !== null && product.targetProfitPercentage !== undefined) {
+          this.gainPercent = product.targetProfitPercentage;
+        } else {
+          this.updateGainPercent(product.price);
+        }
         this.form.markAsPristine();
 
       },
@@ -304,6 +310,7 @@ ngOnDestroy(): void {
     }
     const saleNet = Number(grossPrice) / 1.19;
     this.gainPercent = ((saleNet - cost) / cost) * 100;
+    this.form.get('targetProfitPercentage')?.setValue(this.gainPercent, { emitEvent: false });
   }
 
   onGainPercentInput(event: Event): void {
@@ -312,6 +319,7 @@ ngOnDestroy(): void {
     const cost = this.purchaseCostNetBaseUnit;
     if (!Number.isFinite(percent) || cost === null || cost <= 0) return;
     this.gainPercent = percent;
+    this.form.get('targetProfitPercentage')?.setValue(percent, { emitEvent: false });
     const saleNet = cost * (1 + percent / 100);
     this.form.get('price')?.setValue(Math.round(saleNet * 1.19));
   }
@@ -348,6 +356,7 @@ ngOnDestroy(): void {
     name: value.name,
     description: value.description,
     price: value.price,
+    targetProfitPercentage: value.targetProfitPercentage,
     active: value.active,
     category: value.category,
     brand: value.brand,
@@ -365,6 +374,7 @@ const updateRequest: UpdateProductRequest = {
   name: formValue.name,
   description: formValue.description,
   price: formValue.price,
+  targetProfitPercentage: formValue.targetProfitPercentage,
   wholesalePrice: formValue.wholesalePrice,
   wholesaleMinQuantity: formValue.wholesaleMinQuantity,
   active: formValue.active ?? true,
