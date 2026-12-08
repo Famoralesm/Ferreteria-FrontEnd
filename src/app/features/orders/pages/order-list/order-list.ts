@@ -5,6 +5,7 @@ import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { catchError, filter, map, shareReplay, switchMap } from 'rxjs/operators';
 import { StoreService } from '../../../../core/services/store.service';
 import { ButtonModule } from 'primeng/button';
+import { DatePickerModule } from 'primeng/datepicker';
 import { OrderTable } from '../../components/order-table/order-table';
 import { OrderToolbar } from '../../components/order-toolbar/order-toolbar';
 import { OrderService } from '../../../../core/services/order.service';
@@ -20,12 +21,13 @@ interface StatusThreshold {
 @Component({
   selector: 'app-order-list',
   standalone: true,
-  imports: [CommonModule, ButtonModule, OrderToolbar, OrderTable],
+  imports: [CommonModule, ButtonModule, DatePickerModule, OrderToolbar, OrderTable],
   templateUrl: './order-list.html',
   styleUrl: './order-list.scss',
 })
 export class OrderList {
   private readonly searchTerm$ = new BehaviorSubject<string>('');
+  private readonly selectedDate$ = new BehaviorSubject<Date | null>(null);
   readonly filteredOrders$: Observable<OrderSummary[]>;
 
   private readonly statusThresholds: Record<string, StatusThreshold> = {
@@ -51,22 +53,30 @@ export class OrderList {
       shareReplay({ bufferSize: 1, refCount: true })
     );
 
-    this.filteredOrders$ = combineLatest([orders$, this.searchTerm$]).pipe(
-      map(([orders, term]) => this.filterOrders(orders, term)),
+    this.filteredOrders$ = combineLatest([orders$, this.searchTerm$, this.selectedDate$]).pipe(
+      map(([orders, term, date]) => this.filterOrders(orders, term, date)),
       shareReplay({ bufferSize: 1, refCount: true })
     );
   }
 
   onSearchChange(term: string): void { this.searchTerm$.next(term); }
 
-  private filterOrders(orders: OrderSummary[], searchTerm: string): OrderSummary[] {
+  onDateChange(date: Date | null): void { this.selectedDate$.next(date); }
+
+  private filterOrders(orders: OrderSummary[], searchTerm: string, selectedDate: Date | null): OrderSummary[] {
     const term = searchTerm.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
-    if (!term) return [...orders];
-    return orders.filter(order => {
+    const filteredByTerm = !term ? [...orders] : orders.filter(order => {
       const date = new Date(order.fecha);
       const formattedDate = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('es-CL');
       return [order.orderNumber, order.id, order.cliente, order.fecha, formattedDate, order.total, order.estado]
         .some(value => String(value ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().includes(term));
+    });
+    if (!selectedDate) return filteredByTerm;
+    const selectedDay = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate()).getTime();
+    return filteredByTerm.filter(order => {
+      const orderDate = new Date(order.fecha);
+      if (Number.isNaN(orderDate.getTime())) return false;
+      return new Date(orderDate.getFullYear(), orderDate.getMonth(), orderDate.getDate()).getTime() === selectedDay;
     });
   }
 
