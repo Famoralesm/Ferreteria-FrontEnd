@@ -698,3 +698,26 @@
     max-width: 100%;
   }
 }
+
+
+@media (max-width: 700px) {
+  .product-entry-grid .quantity-field > label,
+  .product-entry-grid .entry-subtotal > label {
+    width: max-content;
+    max-width: none;
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  .product-entry-grid .entry-subtotal strong {
+    white-space: nowrap;
+  }
+}
+
+.product-option .product-brand,
+.product-selected-value .product-brand {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
