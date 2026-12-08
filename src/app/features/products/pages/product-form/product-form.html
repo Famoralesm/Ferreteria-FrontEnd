@@ -246,7 +246,7 @@
             <div class="form-field">
               <label for="gainPercent">Porcentaje de ganancia sobre costo (%)</label>
               <input id="gainPercent" pInputText type="number" min="0" step="1"
-                [value]="gainPercent === null ? '' : (gainPercent | number:'1.0-1':'es-CL')" [disabled]="readOnlyMode || purchaseCostNetBaseUnit === null"
+                [value]="gainPercent ?? ''" [disabled]="readOnlyMode || purchaseCostNetBaseUnit === null"
                 (input)="onGainPercentInput($event)" placeholder="Ej: 30">
               <small>Al modificarlo, se recalcula el precio neto y el precio final con IVA.</small>
             </div>
