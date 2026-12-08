@@ -66,12 +66,14 @@ export class OrderList {
   onDateChange(date: Date | null): void { this.selectedDate = date; this.selectedDate$.next(date); }
 
   private filterOrders(orders: OrderSummary[], searchTerm: string, selectedDate: Date | null): OrderSummary[] {
-    const term = searchTerm.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+    const normalize = (value: string): string =>
+      value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const term = normalize(searchTerm);
     const filteredByTerm = !term ? [...orders] : orders.filter(order => {
       const date = new Date(order.fecha);
       const formattedDate = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('es-CL');
       return [order.orderNumber, order.id, order.cliente, order.fecha, formattedDate, order.total, order.estado]
-        .some(value => String(value ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().includes(term));
+        .some(value => normalize(String(value ?? '')).includes(term));
     });
     if (!selectedDate) return filteredByTerm;
     const selectedDay = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate()).getTime();
