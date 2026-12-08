@@ -12,6 +12,7 @@ import { CustomerTable } from '../../components/customer-table/customer-table';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { CustomerService } from '../../../../core/services/customer.service';
 import { Customer } from '../../../../core/models/customer/customer';
+import { Observable, map } from 'rxjs';
 
 @Component({
   selector: 'app-customer-list',
@@ -136,9 +137,11 @@ toggleActive(id: number): void {
     activo: !customer.activo
   };
 
-  const operation = customer.activo
+  const operation: Observable<void> = customer.activo
     ? this.customerService.delete(id)
-    : this.customerService.update(id, request);
+    : this.customerService.update(id, request).pipe(
+        map(() => undefined)
+      );
 
   operation.subscribe({
 
@@ -153,8 +156,8 @@ toggleActive(id: number): void {
       this.cdr.detectChanges();
     },
 
-    error: err => {
-      console.error('Error eliminando cliente:', err);
+    error: (err: unknown) => {
+      console.error('Error cambiando estado del cliente:', err);
       
       this.notificationService.error(
         'No se pudo cambiar el estado del cliente. Inténtalo nuevamente.'
