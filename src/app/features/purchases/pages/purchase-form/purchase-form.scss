@@ -657,3 +657,44 @@
   height: 12px;
   margin: 0;
 }
+
+
+/* Selector de producto: SKU, nombre y marca visibles en escritorio. */
+.product-entry-grid {
+  grid-template-columns: 460px 290px 130px 160px minmax(130px, 1fr) 40px;
+  column-gap: 20px;
+}
+.product-entry-grid .product-picker {
+  width: 460px;
+  min-width: 460px;
+  max-width: 460px;
+}
+:host ::ng-deep .product-entry-grid .product-picker .p-select,
+:host ::ng-deep .product-entry-grid .product-picker p-select {
+  width: 460px !important;
+  min-width: 460px !important;
+  max-width: 460px !important;
+}
+@media (max-width: 1250px) {
+  .product-entry-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 290px) 130px 160px;
+  }
+  .product-entry-grid .product-picker {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  :host ::ng-deep .product-entry-grid .product-picker .p-select,
+  :host ::ng-deep .product-entry-grid .product-picker p-select {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+@media (max-width: 700px) {
+  .product-entry-grid .product-picker {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
