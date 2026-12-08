@@ -68,14 +68,14 @@
                 <ng-template #item let-product>
                   <div class="product-option">
                     <strong>{{ product.sku }} · {{ product.name }}</strong>
-                    <small>{{ product.brand || "Sin marca" }}</small>
+                    <strong class="product-brand">{{ product.brand || "Sin marca" }}</strong>
                   </div>
                 </ng-template>
                 <ng-template #selectedItem let-product>
                   @if (product) {
                     <div class="product-selected-value">
                       <strong>{{ product.sku }} · {{ product.name }}</strong>
-                      <small>{{ product.brand || "Sin marca" }}</small>
+                      <strong class="product-brand">{{ product.brand || "Sin marca" }}</strong>
                       </div>
                   }
                 </ng-template>
