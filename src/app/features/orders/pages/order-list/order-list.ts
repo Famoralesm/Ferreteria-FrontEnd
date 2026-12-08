@@ -70,9 +70,7 @@ export class OrderList {
       value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const term = normalize(searchTerm);
     const filteredByTerm = !term ? [...orders] : orders.filter(order => {
-      const date = new Date(order.fecha);
-      const formattedDate = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('es-CL');
-      return [order.orderNumber, order.id, order.cliente, order.fecha, formattedDate, order.total, order.estado]
+      return [order.orderNumber, order.cliente]
         .some(value => normalize(String(value ?? '')).includes(term));
     });
     if (!selectedDate) return filteredByTerm;
