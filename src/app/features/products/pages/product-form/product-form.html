@@ -72,7 +72,25 @@
                 placeholder="Descripción del producto">
               </textarea>
             </div>
-            
+
+            <div class="form-field base-unit-help">
+              <label>Unidad base</label>
+              <small class="base-unit-description"><strong>{{ baseUnitName || "Pendiente de configurar en Productos → Presentaciones" }}{{ baseUnitSymbol ? " (" + baseUnitSymbol + ")" : "" }}.</strong> El precio y el umbral mayorista se expresan en esta unidad. También se utiliza para convertir cantidades y controlar el stock.</small>
+              @if (id) {
+                @if (!readOnlyMode) { <button pButton type="button" label="Administrar presentaciones" icon="pi pi-sliders-h" severity="secondary" [outlined]="true" (click)="managePresentations()"></button> }
+              }
+            </div>
+            <div class="active-field">
+            <p-checkbox
+              formControlName="active"
+              [binary]="true">
+            </p-checkbox>
+
+            <div>
+              <strong>Producto activo</strong>
+              <small>Disponible para ventas y pedidos.</small>
+            </div>
+          </div>
           </div>
 
           <!-- COLUMNA 2 -->
@@ -104,24 +122,7 @@
               <app-field-error [control]="form.get('brandId')" [messages]="{ required: 'Selecciona una marca.' }" />
             </div>
 
-            <div class="form-field base-unit-help">
-              <label>Unidad base</label>
-              <small class="base-unit-description"><strong>{{ baseUnitName || "Pendiente de configurar en Productos → Presentaciones" }}{{ baseUnitSymbol ? " (" + baseUnitSymbol + ")" : "" }}.</strong> El precio y el umbral mayorista se expresan en esta unidad. También se utiliza para convertir cantidades y controlar el stock.</small>
-              @if (id) {
-                @if (!readOnlyMode) { <button pButton type="button" label="Administrar presentaciones" icon="pi pi-sliders-h" severity="secondary" [outlined]="true" (click)="managePresentations()"></button> }
-              }
-            </div>
-            <div class="active-field">
-            <p-checkbox
-              formControlName="active"
-              [binary]="true">
-            </p-checkbox>
 
-            <div>
-              <strong>Producto activo</strong>
-              <small>Disponible para ventas y pedidos.</small>
-            </div>
-          </div>
 
           @if (id) {
             <div
