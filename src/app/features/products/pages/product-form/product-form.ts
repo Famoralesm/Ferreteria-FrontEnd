@@ -311,7 +311,7 @@ ngOnDestroy(): void {
       return;
     }
     const saleNet = Number(grossPrice) / 1.19;
-    this.gainPercent = ((saleNet - cost) / cost) * 100;
+    this.gainPercent = Math.round(((saleNet - cost) / cost) * 100 * 10) / 10;
     this.form.get('targetProfitPercentage')?.setValue(this.gainPercent, { emitEvent: false });
   }
 
@@ -320,9 +320,11 @@ ngOnDestroy(): void {
     const percent = Number(input.value);
     const cost = this.purchaseCostNetBaseUnit;
     if (!Number.isFinite(percent) || percent < 0 || cost === null || cost <= 0) return;
-    this.gainPercent = percent;
-    this.form.get('targetProfitPercentage')?.setValue(percent, { emitEvent: false });
-    const saleNet = cost * (1 + percent / 100);
+    const roundedPercent = Math.round(percent * 10) / 10;
+    this.gainPercent = roundedPercent;
+    this.form.get('targetProfitPercentage')?.setValue(roundedPercent, { emitEvent: false });
+    input.value = String(roundedPercent);
+    const saleNet = cost * (1 + roundedPercent / 100);
     this.updatingPriceFromTarget = true;
     this.form.get('price')?.setValue(Math.round(saleNet * 1.19));
     this.updatingPriceFromTarget = false;
