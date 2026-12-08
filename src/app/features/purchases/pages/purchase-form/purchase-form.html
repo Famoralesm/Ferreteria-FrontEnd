@@ -67,14 +67,15 @@
                 class="w-full purchase-product-select">
                 <ng-template #item let-product>
                   <div class="product-option">
-                    <strong>{{ product.name }}</strong>
-                    <small>{{ product.sku }}</small>
+                    <strong>{{ product.sku }} · {{ product.name }}</strong>
+                    <small>{{ product.brand || "Sin marca" }}</small>
                   </div>
                 </ng-template>
                 <ng-template #selectedItem let-product>
                   @if (product) {
                     <div class="product-selected-value">
-                      <strong>{{ product.name }}</strong>
+                      <strong>{{ product.sku }} · {{ product.name }}</strong>
+                      <small>{{ product.brand || "Sin marca" }}</small>
                       </div>
                   }
                 </ng-template>
