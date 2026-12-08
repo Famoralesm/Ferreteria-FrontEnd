@@ -11,10 +11,13 @@
       <div><h2>Generar desde un pedido</h2><p>Conserva el pedido de origen y copia sus productos, cantidades y precios.</p></div>
     </div>
     <div class="origin-controls">
-      <p-select [options]="orders" optionLabel="orderNumber" optionValue="id"
+      <input pInputText type="search" [(ngModel)]="orderSearchTerm"
+        [ngModelOptions]="{standalone:true}" placeholder="Buscar por número o cliente..."
+        aria-label="Buscar pedido por número o cliente" [disabled]="loadingOrders">
+      <p-select [options]="filteredOrders" optionLabel="orderNumber" optionValue="id"
         [(ngModel)]="selectedOrderId" [ngModelOptions]="{standalone:true}"
-        [filter]="true" filterBy="orderNumber,cliente" [showClear]="true"
-        placeholder="Selecciona un pedido" [loading]="loadingOrders" class="w-full">
+        [showClear]="true" placeholder="Selecciona un pedido"
+        [loading]="loadingOrders" class="w-full">
         <ng-template #item let-order>
           <div class="order-option"><strong>{{order.orderNumber}}</strong><span>{{order.cliente}} · {{order.total | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</span></div>
         </ng-template>
