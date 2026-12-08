@@ -40,6 +40,7 @@ export class InvoiceList implements OnInit {
   saving = false;
   loadingOrders = false;
   selectedOrderId: number | null = null;
+  orderSearchTerm = '';
   selectedInvoice: CommercialInvoice | null = null;
   detailVisible = false;
   showManualForm = false;
@@ -68,6 +69,23 @@ export class InvoiceList implements OnInit {
 
   get storeId(): number | null {
     return this.storeService.selectedStoreId;
+  }
+
+  get filteredOrders(): OrderSummary[] {
+    const term = this.normalizeSearch(this.orderSearchTerm);
+    const matching = !term ? this.orders : this.orders.filter(order =>
+      [order.orderNumber, order.cliente]
+        .some(value => this.normalizeSearch(String(value ?? '')).includes(term))
+    );
+    if (this.selectedOrderId === null || matching.some(order => order.id === this.selectedOrderId)) {
+      return matching;
+    }
+    const selected = this.orders.find(order => order.id === this.selectedOrderId);
+    return selected ? [selected, ...matching] : matching;
+  }
+
+  private normalizeSearch(value: string): string {
+    return value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
   }
 
   get draftTotal(): number {
