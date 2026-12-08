@@ -11,7 +11,7 @@
       <app-order-toolbar (searchChange)="onSearchChange($event)"></app-order-toolbar>
       <div class="order-date-filter">
         <label for="orderDateFilter">Filtrar por fecha</label>
-        <p-datepicker inputId="orderDateFilter" [ngModel]="null" (ngModelChange)="onDateChange($event)" [ngModelOptions]="{standalone:true}" [showIcon]="true" [showClear]="true" [readonlyInput]="true" dateFormat="dd/mm/yy" placeholder="Todas las fechas" appendTo="body"></p-datepicker>
+        <p-datepicker inputId="orderDateFilter" [(ngModel)]="selectedDate" (ngModelChange)="onDateChange($event)" [ngModelOptions]="{standalone:true}" [showIcon]="true" [showClear]="true" [readonlyInput]="true" dateFormat="dd/mm/yy" placeholder="Todas las fechas" appendTo="body"></p-datepicker>
       </div>
       <div class="page-info order-total">
         <i class="pi pi-shopping-cart"></i>
