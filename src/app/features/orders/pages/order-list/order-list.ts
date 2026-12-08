@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { catchError, filter, map, shareReplay, switchMap } from 'rxjs/operators';
@@ -21,13 +22,14 @@ interface StatusThreshold {
 @Component({
   selector: 'app-order-list',
   standalone: true,
-  imports: [CommonModule, ButtonModule, DatePickerModule, OrderToolbar, OrderTable],
+  imports: [CommonModule, FormsModule, ButtonModule, DatePickerModule, OrderToolbar, OrderTable],
   templateUrl: './order-list.html',
   styleUrl: './order-list.scss',
 })
 export class OrderList {
   private readonly searchTerm$ = new BehaviorSubject<string>('');
   private readonly selectedDate$ = new BehaviorSubject<Date | null>(null);
+  selectedDate: Date | null = null;
   readonly filteredOrders$: Observable<OrderSummary[]>;
 
   private readonly statusThresholds: Record<string, StatusThreshold> = {
@@ -61,7 +63,7 @@ export class OrderList {
 
   onSearchChange(term: string): void { this.searchTerm$.next(term); }
 
-  onDateChange(date: Date | null): void { this.selectedDate$.next(date); }
+  onDateChange(date: Date | null): void { this.selectedDate = date; this.selectedDate$.next(date); }
 
   private filterOrders(orders: OrderSummary[], searchTerm: string, selectedDate: Date | null): OrderSummary[] {
     const term = searchTerm.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
