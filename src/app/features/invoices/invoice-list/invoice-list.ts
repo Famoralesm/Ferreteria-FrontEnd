@@ -85,7 +85,7 @@ export class InvoiceList implements OnInit {
   }
 
   private normalizeSearch(value: string): string {
-    return value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
 
   get draftTotal(): number {
